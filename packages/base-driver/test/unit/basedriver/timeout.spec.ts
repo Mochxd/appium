@@ -39,6 +39,17 @@ describe('timeout', function () {
     it('should reject an invalid timeout with InvalidArgumentError', function () {
       assert.throws(() => driver.parseTimeoutArgument('abc'), errors.InvalidArgumentError);
       assert.throws(() => driver.parseTimeoutArgument(-1), errors.InvalidArgumentError);
+      assert.throws(() => driver.parseTimeoutArgument(Infinity), errors.InvalidArgumentError);
+    });
+
+    it('should read a value with an exponent', function () {
+      assert.equal(driver.parseTimeoutArgument(1e21), 1e21);
+      assert.equal(driver.parseTimeoutArgument('1e5'), 100_000);
+    });
+
+    it('should drop the fraction and the text after the number', function () {
+      assert.equal(driver.parseTimeoutArgument(1.9), 1);
+      assert.equal(driver.parseTimeoutArgument('42ms'), 42);
     });
   });
 

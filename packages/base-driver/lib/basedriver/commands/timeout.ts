@@ -201,8 +201,9 @@ export async function implicitWaitForCondition<C extends Constraints>(
  * @returns The timeout as a number in ms
  */
 export function parseTimeoutArgument<C extends Constraints>(this: BaseDriver<C>, ms: number | string): number {
-  const duration = parseInt(String(ms), 10);
-  if (Number.isNaN(duration) || duration < MIN_TIMEOUT) {
+  // parseInt would read 1e21 as 1
+  const duration = Math.trunc(parseFloat(String(ms)));
+  if (!Number.isFinite(duration) || duration < MIN_TIMEOUT) {
     throw new errors.InvalidArgumentError(`Invalid timeout value '${ms}'`);
   }
   return duration;
